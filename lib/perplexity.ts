@@ -26,6 +26,13 @@ interface PerplexityResponse {
     }
   }>
   citations?: string[]
+  search_results?: Array<{
+    title: string
+    url: string
+    snippet?: string
+    date?: string
+    source?: string
+  }>
   usage?: {
     prompt_tokens: number
     completion_tokens: number
@@ -65,16 +72,8 @@ export class PerplexityService {
     
     while (retryCount < maxRetries) {
       try {
-        console.log(`🔍 DEBUG: Making Perplexity API request (attempt ${retryCount + 1}/${maxRetries})...`)
-        console.log("🔍 DEBUG: API Key:", this.apiKey ? this.apiKey.substring(0, 10) + "..." : "MISSING")
-        console.log("🔍 DEBUG: URL:", this.baseUrl)
-        if (retryCount === 0) {
-          console.log("🔍 DEBUG: Payload:", JSON.stringify(payload, null, 2))
-        }
-        
         // Increase timeout with each retry: 60s, 75s, 90s
         const timeoutDuration = 60000 + (retryCount * 15000)
-        console.log(`⏱️ Using timeout: ${timeoutDuration}ms`)
         
         const response = await fetch(this.baseUrl, {
           method: "POST",
@@ -87,14 +86,7 @@ export class PerplexityService {
           signal: AbortSignal.timeout(timeoutDuration),
         })
 
-        console.log("🔍 DEBUG: Response status:", response.status)
-        console.log("🔍 DEBUG: Response statusText:", response.statusText)
-        console.log("🔍 DEBUG: Response headers:", Object.fromEntries(response.headers.entries()))
-
         if (!response.ok) {
-          const errorBody = await response.text()
-          console.log("🔍 DEBUG: Error response body:", errorBody)
-          
           // If it's a server error (5xx) or timeout, retry. Otherwise, return fallback immediately.
           if (response.status >= 500 && retryCount < maxRetries - 1) {
             throw new Error(`Server error: ${response.status} - will retry`)
@@ -105,7 +97,6 @@ export class PerplexityService {
         }
 
         const jsonResponse = await response.json()
-        console.log("🔍 DEBUG: Success response:", JSON.stringify(jsonResponse, null, 2))
         return jsonResponse
         
       } catch (error) {

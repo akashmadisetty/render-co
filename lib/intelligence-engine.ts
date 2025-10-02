@@ -117,14 +117,23 @@ export class IntelligenceEngine {
     // News and trends analysis
     try {
       const newsResult = await this.perplexityService.getNewsIntelligence(outcome.title, courseName, unitDetails)
+      const content = newsResult.choices[0]?.message?.content || ""
+      const citations = newsResult.citations || []
+      const searchResults = newsResult.search_results?.map(sr => sr.url) || []
+      
+      // Combine search results, citations, and extracted URLs from content
+      const extractedUrls = this.extractUrlsFromContent(content)
+      const allSources = [...searchResults, ...citations, ...extractedUrls]
+      const uniqueSources = Array.from(new Set(allSources))
+      
       insights.push({
         type: "news",
         title: "Latest Industry News & Trends",
-        content: newsResult.choices[0]?.message?.content || "",
-        sources: newsResult.citations || [],
-        relevanceScore: this.calculateRelevanceScore(newsResult.choices[0]?.message?.content || ""),
+        content: content,
+        sources: uniqueSources,
+        relevanceScore: this.calculateRelevanceScore(content),
         lastUpdated: new Date().toISOString(),
-        tags: this.extractTags(newsResult.choices[0]?.message?.content || ""),
+        tags: this.extractTags(content),
       })
     } catch (error) {
       console.error("Error generating news intelligence:", error)
@@ -143,14 +152,23 @@ export class IntelligenceEngine {
     // Policy analysis
     try {
       const policyResult = await this.perplexityService.getPolicyIntelligence(outcome.title, courseName, unitDetails)
+      const content = policyResult.choices[0]?.message?.content || ""
+      const citations = policyResult.citations || []
+      const searchResults = policyResult.search_results?.map(sr => sr.url) || []
+      
+      // Combine search results, citations, and extracted URLs
+      const extractedUrls = this.extractUrlsFromContent(content)
+      const allSources = [...searchResults, ...citations, ...extractedUrls]
+      const uniqueSources = Array.from(new Set(allSources))
+      
       insights.push({
         type: "policy",
         title: "Policy Changes & Regulatory Updates",
-        content: policyResult.choices[0]?.message?.content || "",
-        sources: policyResult.citations || [],
-        relevanceScore: this.calculateRelevanceScore(policyResult.choices[0]?.message?.content || ""),
+        content: content,
+        sources: uniqueSources,
+        relevanceScore: this.calculateRelevanceScore(content),
         lastUpdated: new Date().toISOString(),
-        tags: this.extractTags(policyResult.choices[0]?.message?.content || ""),
+        tags: this.extractTags(content),
       })
     } catch (error) {
       console.error("Error generating policy intelligence:", error)
@@ -169,14 +187,23 @@ export class IntelligenceEngine {
     // Job market analysis
     try {
       const jobResult = await this.perplexityService.getJobIntelligence(outcome.title, outcome.skills, courseName, unitDetails)
+      const content = jobResult.choices[0]?.message?.content || ""
+      const citations = jobResult.citations || []
+      const searchResults = jobResult.search_results?.map(sr => sr.url) || []
+      
+      // Combine search results, citations, and extracted URLs
+      const extractedUrls = this.extractUrlsFromContent(content)
+      const allSources = [...searchResults, ...citations, ...extractedUrls]
+      const uniqueSources = Array.from(new Set(allSources))
+      
       insights.push({
         type: "jobs",
         title: "Job Market Analysis",
-        content: jobResult.choices[0]?.message?.content || "",
-        sources: jobResult.citations || [],
-        relevanceScore: this.calculateRelevanceScore(jobResult.choices[0]?.message?.content || ""),
+        content: content,
+        sources: uniqueSources,
+        relevanceScore: this.calculateRelevanceScore(content),
         lastUpdated: new Date().toISOString(),
-        tags: this.extractTags(jobResult.choices[0]?.message?.content || ""),
+        tags: this.extractTags(content),
       })
     } catch (error) {
       console.error("Error generating job intelligence:", error)
@@ -195,14 +222,23 @@ export class IntelligenceEngine {
     // Research and academic insights
     try {
       const researchResult = await this.perplexityService.getResearchIntelligence(outcome.title, courseName, unitDetails)
+      const content = researchResult.choices[0]?.message?.content || ""
+      const citations = researchResult.citations || []
+      const searchResults = researchResult.search_results?.map(sr => sr.url) || []
+      
+      // Combine search results, citations, and extracted URLs
+      const extractedUrls = this.extractUrlsFromContent(content)
+      const allSources = [...searchResults, ...citations, ...extractedUrls]
+      const uniqueSources = Array.from(new Set(allSources))
+      
       insights.push({
         type: "research",
         title: "Academic Research & Industry Reports",
-        content: researchResult.choices[0]?.message?.content || "",
-        sources: researchResult.citations || [],
-        relevanceScore: this.calculateRelevanceScore(researchResult.choices[0]?.message?.content || ""),
+        content: content,
+        sources: uniqueSources,
+        relevanceScore: this.calculateRelevanceScore(content),
         lastUpdated: new Date().toISOString(),
-        tags: this.extractTags(researchResult.choices[0]?.message?.content || ""),
+        tags: this.extractTags(content),
       })
     } catch (error) {
       console.error("Error generating research intelligence:", error)
@@ -221,14 +257,23 @@ export class IntelligenceEngine {
     // Interview preparation insights
     try {
       const interviewResult = await this.perplexityService.getInterviewIntelligence(outcome.title, outcome.skills, courseName, unitDetails)
+      const content = interviewResult.choices[0]?.message?.content || ""
+      const citations = interviewResult.citations || []
+      const searchResults = interviewResult.search_results?.map(sr => sr.url) || []
+      
+      // Combine search results, citations, and extracted URLs
+      const extractedUrls = this.extractUrlsFromContent(content)
+      const allSources = [...searchResults, ...citations, ...extractedUrls]
+      const uniqueSources = Array.from(new Set(allSources))
+      
       insights.push({
         type: "interview",
         title: "Interview Preparation Guide",
-        content: interviewResult.choices[0]?.message?.content || "",
-        sources: interviewResult.citations || [],
-        relevanceScore: this.calculateRelevanceScore(interviewResult.choices[0]?.message?.content || ""),
+        content: content,
+        sources: uniqueSources,
+        relevanceScore: this.calculateRelevanceScore(content),
         lastUpdated: new Date().toISOString(),
-        tags: this.extractTags(interviewResult.choices[0]?.message?.content || ""),
+        tags: this.extractTags(content),
       })
     } catch (error) {
       console.error("Error generating interview intelligence:", error)
@@ -858,6 +903,26 @@ Prerequisites: ${syllabusData.prerequisites.join(', ') || 'None specified'}
       "sustainability",
     ]
     return commonTags.filter((tag) => content.toLowerCase().includes(tag))
+  }
+
+  private extractUrlsFromContent(content: string): string[] {
+    // Extract URLs from content using regex
+    const urlRegex = /https?:\/\/[^\s<>"\)\]]+/g
+    const urls = content.match(urlRegex) || []
+    
+    // Clean up URLs (remove trailing punctuation that might not be part of the URL)
+    return urls.map(url => {
+      // Remove trailing punctuation that's likely not part of the URL
+      return url.replace(/[.,;:!?\)\]]+$/, '')
+    }).filter(url => {
+      // Basic validation to ensure it's a reasonable URL
+      try {
+        new URL(url)
+        return true
+      } catch {
+        return false
+      }
+    })
   }
 
   private calculateOverallRelevance(analyses: CourseOutcomeAnalysis[]): number {

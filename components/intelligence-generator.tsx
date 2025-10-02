@@ -125,6 +125,21 @@ ${courseOutcome.skills
     }
   }
 
+  // Extract URLs from content text
+  const extractUrlsFromContent = (content: string): string[] => {
+    const urlRegex = /https?:\/\/[^\s<>"\)\]]+/g
+    const urls = content.match(urlRegex) || []
+    
+    return urls.map(url => url.replace(/[.,;:!?\)\]]+$/, '')).filter(url => {
+      try {
+        new URL(url)
+        return true
+      } catch {
+        return false
+      }
+    })
+  }
+
   const generateIntelligence = async (type: string) => {
     console.log(`[v0] Starting intelligence generation for ${courseOutcome.id} - ${type}`)
     setIntelligenceLoading(courseOutcome.id, type)
@@ -151,6 +166,15 @@ ${courseOutcome.skills
 
       if (response.ok) {
         console.log(`[v0] Intelligence generation completed for ${courseOutcome.id} - ${type}`)
+        
+        // Extract URLs from content as fallback and combine with API sources
+        const extractedUrls = extractUrlsFromContent(data.result || "")
+        const allSources = [...(data.sources || []), ...extractedUrls]
+        const uniqueSources = Array.from(new Set(allSources))
+        
+        // Update the data with combined sources
+        data.sources = uniqueSources
+        
         setIntelligenceResult(courseOutcome.id, type, data)
       } else {
         if (data.error?.includes("API key")) {
@@ -413,7 +437,7 @@ Prerequisites: ${syllabusData.prerequisites?.join(", ") || "None specified"}
 
                   {result.sources && result.sources.length > 0 && !result.sources.includes("Demo Mode") && (
                     <div className="border-t pt-4">
-                      <h4 className="text-sm font-medium mb-2">Sources</h4>
+                      <h4 className="text-sm font-medium mb-2">Sources ({result.sources.length})</h4>
                       <div className="space-y-1">
                         {result.sources.map((source, index) => (
                           <div key={index} className="flex items-center text-xs">

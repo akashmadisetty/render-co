@@ -39,11 +39,14 @@ export async function POST(request: NextRequest) {
         result = await perplexityService.searchCourseOutcome(query, context)
     }
 
+    // Extract URLs from search_results or citations
+    const sources = result.search_results?.map(sr => sr.url) || result.citations || []
+
     return NextResponse.json({
       courseOutcome: courseOutcome.id,
       intelligenceType,
       result: result.choices[0]?.message?.content || "No results found",
-      sources: result.citations || [],
+      sources: sources,
       generatedAt: new Date().toISOString(),
     })
   } catch (error) {
