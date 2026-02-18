@@ -97,7 +97,7 @@ export default function LoginPage() {
               </div>
             </div>
           </CardContent>
-          <CardFooter className="flex flex-col gap-4">
+          <CardFooter>
             <Button className="w-full" type="submit" disabled={isLoading}>
               {isLoading ? (
                 <>
@@ -108,16 +108,6 @@ export default function LoginPage() {
                 'Login'
               )}
             </Button>
-            <div className="text-sm text-center text-muted-foreground">
-              Looking for insights? Check the{" "}
-              <button 
-                type="button"
-                onClick={() => router.push('/admin')} 
-                className="text-primary hover:underline font-medium"
-              >
-                Analytics Dashboard
-              </button>
-            </div>
           </CardFooter>
         </form>
       </Card>

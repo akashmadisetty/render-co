@@ -37,8 +37,7 @@ This Course Outcomes Analysis Tool is designed to bridge the gap between academi
 
 - **Frontend**: Next.js, React
 - **Package Manager**: pnpm
-- **Deployment**: Railway Platform
-- **Build System**: Nixpacks
+- **Deployment**: Render
 - **Version Control**: Git/GitHub
 
 ## 📁 Project Structure
@@ -125,17 +124,13 @@ railway_co/
 - Skill gap identification
 - Personalized improvement recommendations
 
-## 🚂 Deployment
+## � Deployment
 
-This application is deployed on Railway with automatic CI/CD pipeline.
-
-### Live Application
-🔗 **Access the tool at**: `https://railway-co-production.up.railway.app/`
+This application is deployed on Render with automatic CI/CD pipeline.
 
 ### Configuration Files
 
-- `railway.toml` - Railway deployment configuration
-- `pnpm-workspace.yaml` - Package management setup
+- `package.json` - Dependencies and scripts
 
 ## 📊 Use Cases
 
